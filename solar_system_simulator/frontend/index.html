@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Solar System Simulator — Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ── Starfield canvas ──────────────────────────────────────────────────── -->
+  <canvas id="starfield"></canvas>
+
+  <!-- ── Top nav ───────────────────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="nav-logo">
+      <span class="sun-dot"></span>
+      <span>SOLAR SYSTEM SIM</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#overview"  class="active">Overview</a></li>
+      <li><a href="#planets">Planets</a></li>
+      <li><a href="#controls">Controls</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+    <a class="nav-cta" href="https://github.com/shmpng/solar_system_simulator" target="_blank">
+      ⭐ GitHub
+    </a>
+  </nav>
+
+  <!-- ── Hero ──────────────────────────────────────────────────────────────── -->
+  <header class="hero" id="overview">
+    <div class="hero-content">
+      <p class="hero-eyebrow">Interactive 3D Simulation</p>
+      <h1 class="hero-title">
+        Explore the<br/>
+        <span class="glow-text">Solar System</span>
+      </h1>
+      <p class="hero-sub">
+        A real-time OpenGL + Python simulation of all 8 planets with
+        physically-inspired orbits, moons, axial tilt, ring systems,
+        and full rotation control.
+      </p>
+      <div class="hero-btns">
+        <a class="btn-primary" href="#controls">How to Run</a>
+        <a class="btn-ghost"   href="#planets">Explore Planets</a>
+      </div>
+    </div>
+    <div class="hero-orrery" id="orrery"></div>
+  </header>
+
+  <!-- ── Stats strip ───────────────────────────────────────────────────────── -->
+  <section class="stats-strip">
+    <div class="stat"><span class="stat-num">8</span><span class="stat-label">Planets</span></div>
+    <div class="stat"><span class="stat-num">3 000+</span><span class="stat-label">Stars</span></div>
+    <div class="stat"><span class="stat-num">20x</span><span class="stat-label">Max Speed</span></div>
+    <div class="stat"><span class="stat-num">60</span><span class="stat-label">FPS</span></div>
+    <div class="stat"><span class="stat-num">3D</span><span class="stat-label">OpenGL</span></div>
+  </section>
+
+  <!-- ── Planet cards ──────────────────────────────────────────────────────── -->
+  <section class="section" id="planets">
+    <h2 class="section-title">The Planets</h2>
+    <p class="section-sub">Click any card to explore facts</p>
+    <div class="planet-grid" id="planetGrid"></div>
+  </section>
+
+  <!-- ── Controls ──────────────────────────────────────────────────────────── -->
+  <section class="section dark-section" id="controls">
+    <h2 class="section-title">How to Run</h2>
+    <div class="controls-layout">
+
+      <div class="install-box">
+        <h3>① Install dependencies</h3>
+        <pre><code>pip install pygame PyOpenGL PyOpenGL_accelerate</code></pre>
+        <h3>② Launch the simulator</h3>
+        <pre><code>cd backend
+python main.py</code></pre>
+      </div>
+
+      <div class="keybinds">
+        <h3>Keyboard &amp; Mouse Controls</h3>
+        <div class="key-grid">
+          <div class="key-row"><kbd>Mouse Drag</kbd><span>Rotate camera</span></div>
+          <div class="key-row"><kbd>Scroll</kbd><span>Zoom in / out</span></div>
+          <div class="key-row"><kbd>←  →</kbd><span>Speed down / up</span></div>
+          <div class="key-row"><kbd>P</kbd><span>Pause / Resume</span></div>
+          <div class="key-row"><kbd>O</kbd><span>Toggle orbit rings</span></div>
+          <div class="key-row"><kbd>L</kbd><span>Toggle labels</span></div>
+          <div class="key-row"><kbd>R</kbd><span>Reset camera</span></div>
+          <div class="key-row"><kbd>Click</kbd><span>Select planet</span></div>
+          <div class="key-row"><kbd>ESC</kbd><span>Quit</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── Feature highlights ────────────────────────────────────────────────── -->
+  <section class="section" id="features">
+    <h2 class="section-title">Features</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feat-icon">🪐</div>
+        <h4>Ring Systems</h4>
+        <p>Realistic translucent rings for Saturn and Uranus rendered with blended triangle strips.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">🌙</div>
+        <h4>Moon Orbits</h4>
+        <p>All major moons orbit their parent planet with accurate relative periods.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">🔄</div>
+        <h4>Rotation Control</h4>
+        <p>Toggle clockwise or counter-clockwise orbit and spin per planet individually.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">⚡</div>
+        <h4>Speed Control</h4>
+        <p>Adjust simulation speed from 0× (paused) to 20× in real time.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">🌟</div>
+        <h4>3 000 Stars</h4>
+        <p>Background skybox with color-temperature-accurate stars from blue-white to orange-red.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">🎥</div>
+        <h4>Free Camera</h4>
+        <p>Orbit, zoom, and tilt the camera freely with mouse drag and scroll wheel.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── About / tech stack ────────────────────────────────────────────────── -->
+  <section class="section dark-section" id="about">
+    <h2 class="section-title">Tech Stack</h2>
+    <div class="tech-row">
+      <div class="tech-badge">🐍 Python 3</div>
+      <div class="tech-badge">🎮 Pygame</div>
+      <div class="tech-badge">🖼 OpenGL / GLU</div>
+      <div class="tech-badge">📐 PyOpenGL</div>
+      <div class="tech-badge">🌐 HTML / CSS / JS</div>
+    </div>
+    <p class="about-text">
+      Built as a learning project to explore 3D graphics programming with Python.
+      The simulation models Keplerian orbits scaled for visual clarity rather than
+      astronomical accuracy. All rendering is done in raw OpenGL via PyOpenGL,
+      with Pygame handling the window, events, and 2D HUD overlay.
+    </p>
+  </section>
+
+  <!-- ── Footer ────────────────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer-logo">
+      <span class="sun-dot"></span> SOLAR SYSTEM SIM
+    </div>
+    <p>Built with Python · PyOpenGL · Pygame</p>
+    <a href="https://github.com/shmpng/solar_system_simulator" target="_blank">
+      github.com/shmpng/solar_system_simulator
+    </a>
+  </footer>
+
+  <!-- ── Planet modal ──────────────────────────────────────────────────────── -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="modal">
+      <button class="modal-close" id="modalClose">✕</button>
+      <div class="modal-planet-dot" id="modalDot"></div>
+      <h2 id="modalName"></h2>
+      <p  id="modalDesc"></p>
+      <div class="modal-facts" id="modalFacts"></div>
+    </div>
+  </div>
+
+  <script src="js/planets-data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
