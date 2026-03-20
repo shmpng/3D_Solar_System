@@ -279,9 +279,32 @@ def draw_button(surface, font, text, rect, active=False, hover=False):
     surface.blit(s, (rect[0], rect[1]))
     return pygame.Rect(rect)
 
+# ─── Rotation direction button helper ────────────────────────────────────────
+def draw_rot_button(surface, font, text, rect, active=False, hover=False, color=None):
+    if color is None:
+        color = (80, 160, 220)
+    r, g, b = color
+    if active:
+        bg = (max(0,r-50), max(0,g-80), max(0,b-100), 230)
+        border = (r, g, b)
+    else:
+        bg = (10, 25, 45, 200)
+        border = (40, 80, 120)
+    if hover:
+        bg = (r//3, g//3, b//3, 230)
+        border = (r, g, b)
+    s = pygame.Surface((rect[2], rect[3]), pygame.SRCALPHA)
+    s.fill(bg)
+    pygame.draw.rect(s, border, s.get_rect(), 1)
+    label = font.render(text, True, (r, g, b) if active else (160, 210, 255))
+    s.blit(label, (rect[2]//2 - label.get_width()//2, rect[3]//2 - label.get_height()//2))
+    surface.blit(s, (rect[0], rect[1]))
+    return pygame.Rect(rect)
+
 # ─── HUD overlay ──────────────────────────────────────────────────────────────
 def draw_hud(screen, font_small, font_big, speed, paused, selected_info,
-             show_orbits, show_labels, mouse_pos):
+             show_orbits, show_labels, mouse_pos,
+             planet_orbit_dir=None, planet_spin_dir=None, selected=None):
     buttons = {}
     spd_text = font_small.render(f"SPEED: {speed:.1f}x", True, (120, 190, 230))
     screen.blit(spd_text, (16, 16))
@@ -309,6 +332,66 @@ def draw_hud(screen, font_small, font_big, speed, paused, selected_info,
                             "Click a planet to inspect   ESC: Quit"]):
         s = font_small.render(h, True, (60, 90, 120))
         screen.blit(s, (16, HEIGHT - 20 - (2 - i) * 16))
+
+    # ── Rotation Direction Panel (top-right) ──────────────────────────────────
+    if planet_orbit_dir is not None:
+        panel_w = 310
+        panel_h = 32 + len(PLANETS) * 36 + 50
+        panel_x = WIDTH - panel_w - 12
+        panel_y = 12
+
+        # Panel background
+        panel_surf = pygame.Surface((panel_w, panel_h), pygame.SRCALPHA)
+        panel_surf.fill((0, 10, 24, 215))
+        pygame.draw.rect(panel_surf, (40, 90, 150, 200), panel_surf.get_rect(), 1)
+        screen.blit(panel_surf, (panel_x, panel_y))
+
+        # Panel title
+        title = font_big.render("ROTATION DIRECTION", True, (120, 190, 240))
+        screen.blit(title, (panel_x + panel_w // 2 - title.get_width() // 2, panel_y + 8))
+
+        row_h = 36
+        for i, p in enumerate(PLANETS):
+            ry = panel_y + 30 + i * row_h
+            is_sel = (selected == i)
+
+            # Planet name
+            name_col = (255, 220, 80) if is_sel else (160, 210, 255)
+            name_surf = font_small.render(p["name"], True, name_col)
+            screen.blit(name_surf, (panel_x + 10, ry + 10))
+
+            # Orbit direction button  ↻ CW / ↺ CCW
+            ob_dir = planet_orbit_dir[i]
+            ob_label = "↻ CW" if ob_dir == -1 else "↺ CCW"
+            ob_active = (ob_dir == -1)   # highlight when CW (non-default)
+            ob_rect = (panel_x + 105, ry + 4, 80, 26)
+            ob_hover = pygame.Rect(*ob_rect).collidepoint(mouse_pos)
+            btn_key = f"orbit_dir_{i}"
+            buttons[btn_key] = draw_rot_button(screen, font_small, ob_label, ob_rect, ob_active, ob_hover)
+
+            # Spin direction button
+            sp_dir = planet_spin_dir[i]
+            sp_label = "↻ CW" if sp_dir == -1 else "↺ CCW"
+            sp_active = (sp_dir == -1)
+            sp_rect = (panel_x + 194, ry + 4, 80, 26)
+            sp_hover = pygame.Rect(*sp_rect).collidepoint(mouse_pos)
+            btn_key2 = f"spin_dir_{i}"
+            buttons[btn_key2] = draw_rot_button(screen, font_small, sp_label, sp_rect, sp_active, sp_hover)
+
+        # Column headers
+        oh = font_small.render("ORBIT", True, (80, 140, 200))
+        sh = font_small.render("SPIN",  True, (80, 140, 200))
+        screen.blit(oh, (panel_x + 105 + 20, panel_y + 18))
+        screen.blit(sh, (panel_x + 194 + 24, panel_y + 18))
+
+        # Global buttons row
+        glob_y = panel_y + 30 + len(PLANETS) * row_h + 6
+        all_cw_rect  = (panel_x + 10,        glob_y, 135, 26)
+        all_ccw_rect = (panel_x + 155, glob_y, 145, 26)
+        all_cw_h  = pygame.Rect(*all_cw_rect).collidepoint(mouse_pos)
+        all_ccw_h = pygame.Rect(*all_ccw_rect).collidepoint(mouse_pos)
+        buttons["all_cw"]  = draw_rot_button(screen, font_small, "↻ ALL CW",  all_cw_rect,  False, all_cw_h,  color=(180, 80, 80))
+        buttons["all_ccw"] = draw_rot_button(screen, font_small, "↺ ALL CCW", all_ccw_rect, False, all_ccw_h, color=(80, 160, 80))
 
     # Selected planet info panel (above button bar)
     if selected_info:
@@ -365,6 +448,9 @@ def main():
     planet_angles = [random.uniform(0, 2 * math.pi) for _ in PLANETS]
     moon_angles   = [[random.uniform(0, 2 * math.pi) for _ in p["moons"]] for p in PLANETS]
     planet_self_rot = [0.0] * len(PLANETS)
+    # +1 = counter-clockwise (default), -1 = clockwise
+    planet_orbit_dir  = [1] * len(PLANETS)   # orbital direction per planet
+    planet_spin_dir   = [1] * len(PLANETS)   # self-rotation direction per planet
 
     speed       = 1.0
     paused      = False
@@ -415,6 +501,25 @@ def main():
                             show_labels = not show_labels; clicked_hud = True
                         elif hud_buttons.get("reset_btn") and hud_buttons["reset_btn"].collidepoint(mx, my):
                             cam_theta, cam_phi, cam_dist = 0.4, 0.85, 220.0; clicked_hud = True
+                        elif hud_buttons.get("all_cw") and hud_buttons["all_cw"].collidepoint(mx, my):
+                            planet_orbit_dir = [-1] * len(PLANETS)
+                            planet_spin_dir  = [-1] * len(PLANETS)
+                            clicked_hud = True
+                        elif hud_buttons.get("all_ccw") and hud_buttons["all_ccw"].collidepoint(mx, my):
+                            planet_orbit_dir = [1] * len(PLANETS)
+                            planet_spin_dir  = [1] * len(PLANETS)
+                            clicked_hud = True
+                        else:
+                            # Per-planet orbit/spin direction buttons
+                            for pi in range(len(PLANETS)):
+                                ob_key = f"orbit_dir_{pi}"
+                                sp_key = f"spin_dir_{pi}"
+                                if hud_buttons.get(ob_key) and hud_buttons[ob_key].collidepoint(mx, my):
+                                    planet_orbit_dir[pi] *= -1
+                                    clicked_hud = True; break
+                                if hud_buttons.get(sp_key) and hud_buttons[sp_key].collidepoint(mx, my):
+                                    planet_spin_dir[pi] *= -1
+                                    clicked_hud = True; break
                     if clicked_hud:
                         continue
                     dragging = True
@@ -459,10 +564,10 @@ def main():
         # ── Simulation update ─────────────────────────────────────────────────
         if not paused:
             for i, p in enumerate(PLANETS):
-                planet_angles[i] += (BASE_SPEED / p["period"]) * speed * dt
-                planet_self_rot[i] += p["rot_speed"] * speed * dt * 0.3
+                planet_angles[i]   += planet_orbit_dir[i] * (BASE_SPEED / p["period"]) * speed * dt
+                planet_self_rot[i] += planet_spin_dir[i]  * p["rot_speed"] * speed * dt * 0.3
                 for j in range(len(p["moons"])):
-                    moon_angles[i][j] += (BASE_SPEED / p["moons"][j]["period"]) * speed * dt * 10
+                    moon_angles[i][j] += planet_orbit_dir[i] * (BASE_SPEED / p["moons"][j]["period"]) * speed * dt * 10
 
         # ── Camera position ───────────────────────────────────────────────────
         cx = cam_dist * math.sin(cam_phi) * math.sin(cam_theta)
@@ -603,7 +708,8 @@ def main():
             p = PLANETS[selected]
             sel_info = (p["name"], p["info"])
         hud_buttons = draw_hud(hud, font_small, font_big, speed, paused, sel_info,
-                                show_orbits, show_labels, mouse_pos)
+                                show_orbits, show_labels, mouse_pos,
+                                planet_orbit_dir, planet_spin_dir, selected)
 
         # Blit HUD onto OpenGL frame
         hud_str = pygame.image.tostring(hud, "RGBA", True)
